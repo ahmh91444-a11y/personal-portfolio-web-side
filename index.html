@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sumit, Ahmed & Adam | Student Dev Team</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"Fira Code"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="bg-[#0f172a] text-slate-300 font-sans leading-relaxed selection:bg-emerald-500 selection:text-slate-900">
+
+    <!-- ================= 1. LOGIN & SIGNUP PAGE (SHOWN FIRST) ================= -->
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center px-6 py-12">
+        <div class="w-full max-w-md bg-slate-900/80 border border-slate-800 rounded-2xl p-8 shadow-2xl space-y-6">
+            
+            <!-- Brand Header -->
+            <div class="text-center space-y-2">
+                <span class="font-mono text-emerald-400 font-bold text-xl">&lt;team.portfolio/&gt;</span>
+                <h1 id="auth-heading" class="text-2xl font-bold text-white">Welcome Back</h1>
+                <p id="auth-subtext" class="text-xs text-slate-400">Sign in to access the Student Dev Team Portal</p>
+            </div>
+
+            <!-- Toggle Login / Signup Tabs -->
+            <div class="grid grid-cols-2 gap-2 p-1 bg-slate-950 rounded-lg border border-slate-800 text-xs font-mono">
+                <button type="button" onclick="toggleAuthMode('login')" id="tab-login" class="py-2 rounded-md bg-emerald-500 text-slate-950 font-bold transition">
+                    Login
+                </button>
+                <button type="button" onclick="toggleAuthMode('signup')" id="tab-signup" class="py-2 rounded-md text-slate-400 hover:text-white transition">
+                    Sign Up
+                </button>
+            </div>
+
+            <!-- Auth Form -->
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                
+                <!-- Full Name (Signup only) -->
+                <div id="name-group" class="hidden">
+                    <label class="block text-xs font-mono text-slate-400 mb-1.5">Full Name</label>
+                    <input type="text" id="auth-name" placeholder="Sumit Sah"
+                           class="w-full px-4 py-2.5 rounded-lg bg-slate-950 border border-slate-800 text-white text-sm focus:outline-none focus:border-emerald-500 transition">
+                </div>
+
+                <!-- Email -->
+                <div>
+                    <label class="block text-xs font-mono text-slate-400 mb-1.5">Email Address</label>
+                    <input type="email" id="auth-email" required placeholder="student@klu.in"
+                           class="w-full px-4 py-2.5 rounded-lg bg-slate-950 border border-slate-800 text-white text-sm focus:outline-none focus:border-emerald-500 transition">
+                </div>
+
+                <!-- Password -->
+                <div>
+                    <label class="block text-xs font-mono text-slate-400 mb-1.5">Password</label>
+                    <input type="password" id="auth-password" required placeholder="••••••••"
+                           class="w-full px-4 py-2.5 rounded-lg bg-slate-950 border border-slate-800 text-white text-sm focus:outline-none focus:border-emerald-500 transition">
+                </div>
+
+                <!-- Module Selection (Admin vs User) -->
+                <div>
+                    <label class="block text-xs font-mono text-slate-400 mb-1.5">Select Module</label>
+                    <select id="auth-role" class="w-full px-4 py-2.5 rounded-lg bg-slate-950 border border-slate-800 text-white text-sm focus:outline-none focus:border-emerald-500 transition">
+                        <option value="User">User Module (Student / Visitor)</option>
+                        <option value="Admin">Admin Module (Team Member)</option>
+                    </select>
+                </div>
+
+                <!-- Status Message -->
+                <p id="auth-alert" class="text-xs font-mono hidden"></p>
+
+                <!-- Submit Button -->
+                <button type="submit" id="auth-submit-btn"
+                        class="w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold rounded-lg text-sm transition shadow-lg shadow-emerald-500/10">
+                    Login to Portal
+                </button>
+            </form>
+
+            <div class="pt-2 border-t border-slate-800/80 text-center">
+                <p class="text-[11px] font-mono text-slate-500">Powered by React + Vite • LocalStorage Auth • Vercel</p>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ================= 2. MAIN APPLICATION (SHOWN AFTER LOGIN) ================= -->
+    <div id="app-content" class="hidden">
+
+        <!-- Navbar -->
+        <header class="max-w-4xl mx-auto px-6 py-6 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/60 sticky top-0 bg-[#0f172a]/90 backdrop-blur-md z-50">
+            <a href="#" class="font-mono text-emerald-400 font-bold text-lg">&lt;team.portfolio/&gt;</a>
+
+            <nav class="hidden sm:flex items-center space-x-6 text-sm font-medium">
+                <a href="#about" class="hover:text-emerald-400 transition">Team</a>
+                <a href="#projects" class="hover:text-emerald-400 transition">Projects</a>
+                <a href="#skills" class="hover:text-emerald-400 transition">Tech Stack</a>
+                <a href="#contact" class="hover:text-emerald-400 transition">Contact</a>
+            </nav>
+
+            <!-- Logged-in User & Module Badge + Logout -->
+            <div class="flex items-center gap-3">
+                <span id="nav-user-badge" class="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono">
+                    User Module
+                </span>
+                <button onclick="logout()" class="px-3 py-1.5 bg-slate-800 hover:bg-red-500/20 hover:text-red-300 hover:border-red-500/30 text-slate-300 text-xs font-mono rounded-lg border border-slate-700 transition">
+                    <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <main class="max-w-4xl mx-auto px-6 space-y-24 pb-20">
+
+            <!-- Hero Section -->
+            <section class="pt-12 sm:pt-20 flex flex-col items-start space-y-6">
+
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    CS Group Project • Sumit, Ahmed & Adam
+                </div>
+
+                <h1 class="text-4xl sm:text-6xl font-bold text-white tracking-tight">
+                    Hey, we're Sumit, Ahmed & Adam.
+                    <br>
+                    <span class="text-slate-400 font-normal text-2xl sm:text-4xl">
+                        We build web apps together (and survive college coffee runs ☕).
+                    </span>
+                </h1>
+
+                <p class="max-w-xl text-slate-400 text-base sm:text-lg">
+                    We are an undergraduate student team passionate about learning frontend development with React and Vite, building hackathon projects, and deploying scalable apps on Vercel.
+                </p>
+
+                <div class="flex flex-wrap gap-4 pt-2">
+                    <a href="#projects" class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold rounded-lg text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-code"></i> Check our projects
+                    </a>
+
+                    <a href="https://vercel.com" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-emerald-400 font-semibold rounded-lg text-sm transition border border-emerald-500/30 flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Deployed on Vercel
+                    </a>
+
+                    <a href="#contact" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold rounded-lg text-sm transition border border-slate-700">
+                        Get in touch
+                    </a>
+                </div>
+            </section>
+
+            <!-- ================= MODULE PANEL (ADMIN MODULE VS USER MODULE) ================= -->
+            <section id="module-dashboard" class="space-y-6">
+                
+                <!-- ADMIN MODULE PANEL (Only visible when logged in as Admin) -->
+                <div id="admin-module-panel" class="hidden bg-slate-900/70 border border-emerald-500/30 rounded-xl p-6 space-y-6">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                        <div>
+                            <span class="text-xs font-mono text-emerald-400 uppercase">Admin Module Active</span>
+                            <h2 class="text-xl font-bold text-white">Team Admin Control Panel</h2>
+                        </div>
+                        <i class="fa-solid fa-user-shield text-2xl text-emerald-400"></i>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-6">
+                        <!-- Add New Project Form (Admin Functionality) -->
+                        <form onsubmit="addProjectByAdmin(event)" class="space-y-3 bg-slate-950/60 p-4 rounded-lg border border-slate-800">
+                            <h3 class="text-sm font-bold text-white font-mono">Add New Group Project</h3>
+                            <input type="text" id="new-proj-title" required placeholder="Project Title" class="w-full px-3 py-2 rounded bg-slate-900 border border-slate-800 text-white text-xs focus:outline-none focus:border-emerald-500">
+                            <input type="text" id="new-proj-tech" required placeholder="Tech Stack (e.g. React, Vite, Vercel)" class="w-full px-3 py-2 rounded bg-slate-900 border border-slate-800 text-white text-xs focus:outline-none focus:border-emerald-500">
+                            <textarea id="new-proj-desc" required rows="2" placeholder="Project Description" class="w-full px-3 py-2 rounded bg-slate-900 border border-slate-800 text-white text-xs focus:outline-none focus:border-emerald-500"></textarea>
+                            <button type="submit" class="w-full py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold rounded text-xs transition">
+                                + Publish Project
+                            </button>
+                        </form>
+
+                        <!-- Registered Users List in LocalStorage (Admin Functionality) -->
+                        <div class="space-y-3 bg-slate-950/60 p-4 rounded-lg border border-slate-800 flex flex-col justify-between">
+                            <div>
+                                <h3 class="text-sm font-bold text-white font-mono mb-2">Registered LocalStorage Users</h3>
+                                <ul id="admin-user-list" class="space-y-2 max-h-36 overflow-y-auto text-xs font-mono text-slate-300"></ul>
+                            </div>
+                            <p class="text-[11px] font-mono text-slate-500 pt-2 border-t border-slate-800">Stored in browser localStorage</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- USER MODULE PANEL (Only visible when logged in as User) -->
+                <div id="user-module-panel" class="hidden bg-slate-900/50 border border-slate-800 rounded-xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <span class="text-xs font-mono text-cyan-400 uppercase">User Module Active</span>
+                        <h2 id="user-welcome-title" class="text-lg font-bold text-white">Welcome to the Student Portal</h2>
+                        <p class="text-xs text-slate-400">You can browse our React + Vite projects, explore our tech stack, and connect with our team.</p>
+                    </div>
+                    <a href="#projects" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-emerald-400 font-mono text-xs rounded-lg border border-slate-700 shrink-0 transition">
+                        Explore Projects &rarr;
+                    </a>
+                </div>
+
+            </section>
+
+            <!-- About The Team Section -->
+            <section id="about" class="space-y-6">
+
+                <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                    <span class="font-mono text-emerald-400 text-lg">01.</span>
+                    Meet the Team
+                </h2>
+
+                <div class="grid sm:grid-cols-3 gap-6">
+
+                    <!-- Sumit -->
+                    <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-6 space-y-3">
+
+                        <div class="w-12 h-12 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 font-mono font-bold text-lg">
+                            S
+                        </div>
+
+                        <h3 class="text-lg font-bold text-white">Sumit</h3>
+
+                        <p class="text-xs text-emerald-400 font-mono">Frontend & UI Logic</p>
+
+                        <p class="text-sm text-slate-400">
+                            Loves tinkering with React + Vite components and making sure layouts don't break on mobile screens.
+                        </p>
+
+                        <a href="https://www.linkedin.com/in/summit-sah-9b42333a1?utm_source=share_via&utm_content=profile&utm_medium=member_ios"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           aria-label="Sumit's LinkedIn profile"
+                           class="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-[#0A66C2] transition">
+                            <i class="fa-brands fa-linkedin text-xl"></i>
+                            LinkedIn Profile
+                        </a>
+                    </div>
+
+                    <!-- Ahmed -->
+                    <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-6 space-y-3">
+
+                        <div class="w-12 h-12 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 font-mono font-bold text-lg">
+                            A
+                        </div>
+
+                        <h3 class="text-lg font-bold text-white">Ahmed</h3>
+
+                        <p class="text-xs text-emerald-400 font-mono">Design & Styling</p>
+
+                        <p class="text-sm text-slate-400">
+                            Obsessed with Tailwind colors, clean spacing, and designing our Admin and User module interfaces.
+                        </p>
+
+                        <a href="https://www.linkedin.com/in/your-ahmed-username/"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           aria-label="Ahmed's LinkedIn profile"
+                           class="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-[#0A66C2] transition">
+                            <i class="fa-brands fa-linkedin text-xl"></i>
+                            LinkedIn Profile
+                        </a>
+                    </div>
+
+                    <!-- Adam -->
+                    <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-6 space-y-3">
+
+                        <div class="w-12 h-12 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 font-mono font-bold text-lg">
+                            A
+                        </div>
+
+                        <h3 class="text-lg font-bold text-white">Adam</h3>
+
+                        <p class="text-xs text-emerald-400 font-mono">Backend & Integration</p>
+
+                        <p class="text-sm text-slate-400">
+                            Handles API connections, Local Storage state, Git repositories, and deploying builds on Vercel.
+                        </p>
+
+                        <a href="https://www.linkedin.com/in/your-adam-username/"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           aria-label="Adam's LinkedIn profile"
+                           class="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-[#0A66C2] transition">
+                            <i class="fa-brands fa-linkedin text-xl"></i>
+                            LinkedIn Profile
+                        </a>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Projects Section -->
+            <section id="projects" class="space-y-6">
+
+                <div class="flex items-baseline justify-between">
+                    <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                        <span class="font-mono text-emerald-400 text-lg">02.</span>
+                        Group Projects
+                    </h2>
+
+                    <span class="text-xs text-slate-500 font-mono">Built with React + Vite • Deployed on Vercel</span>
+                </div>
+
+                <div id="projects-grid" class="grid sm:grid-cols-2 gap-6">
+
+                    <!-- Project 1 -->
+                    <div class="bg-slate-900/60 border border-slate-800 hover:border-slate-700 rounded-xl p-6 flex flex-col justify-between transition group">
+
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <i class="fa-solid fa-graduation-cap text-emerald-400 text-xl"></i>
+
+                                <div class="space-x-3">
+                                    <a href="https://github.com/sumitsah2025" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository" class="text-slate-400 hover:text-white text-lg">
+                                        <i class="fa-brands fa-github"></i>
+                                    </a>
+                                    <a href="https://vercel.com" target="_blank" rel="noopener noreferrer" aria-label="Vercel Deployment" class="text-slate-400 hover:text-emerald-400 text-lg">
+                                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <h3 class="text-lg font-bold text-white group-hover:text-emerald-400 transition">
+                                Campus Study Group Matcher
+                            </h3>
+
+                            <p class="text-sm text-slate-400">
+                                A collaborative React + Vite web app with Admin and User modules and Local Storage login to help students find study partners. Deployed on Vercel.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 mt-6 text-xs font-mono text-emerald-400/80">
+                            <span>React</span>
+                            <span>Vite</span>
+                            <span>LocalStorage</span>
+                            <span>Vercel</span>
+                        </div>
+                    </div>
+
+                    <!-- Project 2 -->
+                    <div class="bg-slate-900/60 border border-slate-800 hover:border-slate-700 rounded-xl p-6 flex flex-col justify-between transition group">
+
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <i class="fa-solid fa-list-check text-emerald-400 text-xl"></i>
+
+                                <div class="space-x-3">
+                                    <a href="https://github.com/sumitsah2025" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository" class="text-slate-400 hover:text-white text-lg">
+                                        <i class="fa-brands fa-github"></i>
+                                    </a>
+                                    <a href="https://vercel.com" target="_blank" rel="noopener noreferrer" aria-label="Vercel Deployment" class="text-slate-400 hover:text-emerald-400 text-lg">
+                                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <h3 class="text-lg font-bold text-white group-hover:text-emerald-400 transition">
+                                Minimalist Pomodoro Timer
+                            </h3>
+
+                            <p class="text-sm text-slate-400">
+                                A productivity timer app we built to keep ourselves focused during exam study sessions. Features custom intervals and break reminders.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 mt-6 text-xs font-mono text-emerald-400/80">
+                            <span>React</span>
+                            <span>CSS Modules</span>
+                            <span>Vite</span>
+                        </div>
+                    </div>
+
+                    <!-- Project 3 -->
+                    <div class="bg-slate-900/60 border border-slate-800 hover:border-slate-700 rounded-xl p-6 flex flex-col justify-between transition group">
+
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <i class="fa-solid fa-cloud-sun text-emerald-400 text-xl"></i>
+
+                                <div class="space-x-3">
+                                    <a href="https://github.com/sumitsah2025" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository" class="text-slate-400 hover:text-white text-lg">
+                                        <i class="fa-brands fa-github"></i>
+                                    </a>
+                                    <a href="https://vercel.com" target="_blank" rel="noopener noreferrer" aria-label="Vercel Deployment" class="text-slate-400 hover:text-emerald-400 text-lg">
+                                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <h3 class="text-lg font-bold text-white group-hover:text-emerald-400 transition">
+                                Simple Weather Checker
+                            </h3>
+
+                            <p class="text-sm text-slate-400">
+                                An API integration project where we fetched live weather data for different campus cities and styled dynamic backgrounds.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 mt-6 text-xs font-mono text-emerald-400/80">
+                            <span>JavaScript</span>
+                            <span>OpenWeather API</span>
+                            <span>HTML5</span>
+                        </div>
+                    </div>
+
+                    <!-- Project 4 -->
+                    <div class="bg-slate-900/60 border border-slate-800 hover:border-slate-700 rounded-xl p-6 flex flex-col justify-between transition group">
+
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <i class="fa-solid fa-book-open text-emerald-400 text-xl"></i>
+
+                                <div class="space-x-3">
+                                    <a href="https://github.com/sumitsah2025" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository" class="text-slate-400 hover:text-white text-lg">
+                                        <i class="fa-brands fa-github"></i>
+                                    </a>
+                                    <a href="https://vercel.com" target="_blank" rel="noopener noreferrer" aria-label="Vercel Deployment" class="text-slate-400 hover:text-emerald-400 text-lg">
+                                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <h3 class="text-lg font-bold text-white group-hover:text-emerald-400 transition">
+                                Notes Repository Portal
+                            </h3>
+
+                            <p class="text-sm text-slate-400">
+                                A community portal with Admin and User modules where batchmates can upload and share PDF lecture notes and previous year question papers.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 mt-6 text-xs font-mono text-emerald-400/80">
+                            <span>React + Vite</span>
+                            <span>Admin/User Modules</span>
+                            <span>Vercel</span>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Skills Section -->
+            <section id="skills" class="space-y-6">
+
+                <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                    <span class="font-mono text-emerald-400 text-lg">03.</span>
+                    Team Tech Stack
+                </h2>
+
+                <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-6 sm:p-8">
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm font-mono text-slate-300">
+
+                        <div class="flex items-center gap-2 p-2 bg-slate-800/50 rounded">
+                            <i class="fa-brands fa-react text-cyan-400"></i> React.js
+                        </div>
+
+                        <div class="flex items-center gap-2 p-2 bg-slate-800/50 rounded">
+                            <i class="fa-solid fa-bolt text-yellow-400"></i> Vite
+                        </div>
+
+                        <div class="flex items-center gap-2 p-2 bg-slate-800/50 rounded">
+                            <i class="fa-solid fa-wind text-teal-400"></i> Tailwind CSS
+                        </div>
+
+                        <div class="flex items-center gap-2 p-2 bg-slate-800/50 rounded">
+                            <i class="fa-solid fa-database text-emerald-400"></i> Local Storage
+                        </div>
+
+                        <div class="flex items-center gap-2 p-2 bg-slate-800/50 rounded">
+                            <i class="fa-solid fa-triangle-exclamation text-white"></i> Vercel
+                        </div>
+
+                        <div class="flex items-center gap-2 p-2 bg-slate-800/50 rounded">
+                            <i class="fa-brands fa-js text-yellow-400"></i> JavaScript
+                        </div>
+
+                        <div class="flex items-center gap-2 p-2 bg-slate-800/50 rounded">
+                            <i class="fa-brands fa-git-alt text-red-400"></i> Git & GitHub
+                        </div>
+
+                        <div class="flex items-center gap-2 p-2 bg-slate-800/50 rounded">
+                            <i class="fa-brands fa-figma text-pink-400"></i> Figma
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- Contact Section -->
+            <section id="contact" class="space-y-6 max-w-xl mx-auto text-center pt-6">
+
+                <h2 class="text-2xl font-bold text-white">Get in Touch with Us</h2>
+
+                <p class="text-slate-400 text-sm">
+                    Have questions about our group project, feedback, or want to collaborate? Reach out to our team inbox!
+                </p>
+
+                <div class="flex flex-wrap justify-center gap-4">
+
+                    <a href="mailto:team@klu.in"
+                       class="inline-flex items-center gap-2 px-6 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold rounded-lg text-sm transition shadow-lg shadow-emerald-500/10">
+                        <i class="fa-solid fa-envelope"></i>
+                        Say Hello
+                    </a>
+
+                    <a href="https://www.linkedin.com/in/summit-sah-9b42333a1?utm_source=share_via&utm_content=profile&utm_medium=member_ios"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="inline-flex items-center gap-2 px-6 py-3 bg-[#0A66C2] hover:bg-[#004182] text-white font-semibold rounded-lg text-sm transition">
+                        <i class="fa-brands fa-linkedin text-lg"></i>
+                        Connect on LinkedIn
+                    </a>
+
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="max-w-4xl mx-auto px-6 py-8 border-t border-slate-800/80 text-center text-xs text-slate-500 font-mono">
+
+            <p>Designed & Built by Sumit, Ahmed & Adam • 2026</p>
+
+            <div class="flex justify-center gap-5 mt-4">
+
+                <a href="https://www.linkedin.com/in/summit-sah-9b42333a1?utm_source=share_via&utm_content=profile&utm_medium=member_ios"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   aria-label="LinkedIn profile"
+                   class="text-slate-400 hover:text-[#0A66C2] transition">
+                    <i class="fa-brands fa-linkedin text-2xl"></i>
+                </a>
+
+                <a href="https://github.com/sumitsah2025"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   aria-label="GitHub"
+                   class="text-slate-400 hover:text-white transition">
+                    <i class="fa-brands fa-github text-2xl"></i>
+                </a>
+
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- ================= LOCAL STORAGE AUTH & MODULE SCRIPT ================= -->
+    <script>
+        let authMode = 'login';
+
+        // Switch between Login and Sign Up forms
+        function toggleAuthMode(mode) {
+            authMode = mode;
+            const nameGroup = document.getElementById('name-group');
+            const heading = document.getElementById('auth-heading');
+            const subtext = document.getElementById('auth-subtext');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            const tabLogin = document.getElementById('tab-login');
+            const tabSignup = document.getElementById('tab-signup');
+            const alertBox = document.getElementById('auth-alert');
+
+            alertBox.classList.add('hidden');
+
+            if (mode === 'signup') {
+                nameGroup.classList.remove('hidden');
+                heading.textContent = 'Create an Account';
+                subtext.textContent = 'Sign up using Local Storage to access the portal';
+                submitBtn.textContent = 'Sign Up';
+                tabSignup.className = 'py-2 rounded-md bg-emerald-500 text-slate-950 font-bold transition';
+                tabLogin.className = 'py-2 rounded-md text-slate-400 hover:text-white transition';
+            } else {
+                nameGroup.classList.add('hidden');
+                heading.textContent = 'Welcome Back';
+                subtext.textContent = 'Sign in to access the Student Dev Team Portal';
+                submitBtn.textContent = 'Login to Portal';
+                tabLogin.className = 'py-2 rounded-md bg-emerald-500 text-slate-950 font-bold transition';
+                tabSignup.className = 'py-2 rounded-md text-slate-400 hover:text-white transition';
+            }
+        }
+
+        // Handle Login & Signup via LocalStorage
+        function handleAuthSubmit(event) {
+            event.preventDefault();
+
+            const nameInput = document.getElementById('auth-name').value.trim();
+            const email = document.getElementById('auth-email').value.trim().toLowerCase();
+            const password = document.getElementById('auth-password').value;
+            const role = document.getElementById('auth-role').value;
+            const alertBox = document.getElementById('auth-alert');
+
+            let users = JSON.parse(localStorage.getItem('portfolio_users') || '[]');
+
+            if (authMode === 'signup') {
+                if (users.some(u => u.email === email)) {
+                    alertBox.textContent = 'Email already registered! Please switch to Login.';
+                    alertBox.className = 'text-xs font-mono text-amber-400 block';
+                    return;
+                }
+
+                const newUser = {
+                    name: nameInput || email.split('@')[0],
+                    email,
+                    password,
+                    role
+                };
+
+                users.push(newUser);
+                localStorage.setItem('portfolio_users', JSON.stringify(users));
+                localStorage.setItem('portfolio_logged_in', JSON.stringify(newUser));
+                loadAppView();
+            } else {
+                const existingUser = users.find(u => u.email === email && u.password === password);
+
+                if (!existingUser) {
+                    alertBox.textContent = 'Invalid email or password! Please Sign Up first.';
+                    alertBox.className = 'text-xs font-mono text-red-400 block';
+                    return;
+                }
+
+                // Update selected module role on login
+                existingUser.role = role;
+                localStorage.setItem('portfolio_logged_in', JSON.stringify(existingUser));
+                loadAppView();
+            }
+        }
+
+        // Render main portfolio and Admin/User modules based on logged-in user
+        function loadAppView() {
+            const currentUser = JSON.parse(localStorage.getItem('portfolio_logged_in') || 'null');
+            const authScreen = document.getElementById('auth-screen');
+            const appContent = document.getElementById('app-content');
+            const navBadge = document.getElementById('nav-user-badge');
+            const adminPanel = document.getElementById('admin-module-panel');
+            const userPanel = document.getElementById('user-module-panel');
+            const userWelcome = document.getElementById('user-welcome-title');
+
+            if (!currentUser) {
+                authScreen.classList.remove('hidden');
+                appContent.classList.add('hidden');
+                return;
+            }
+
+            authScreen.classList.add('hidden');
+            appContent.classList.remove('hidden');
+
+            navBadge.textContent = `${currentUser.name} • ${currentUser.role} Module`;
+
+            if (currentUser.role === 'Admin') {
+                adminPanel.classList.remove('hidden');
+                userPanel.classList.add('hidden');
+                renderAdminUsersList();
+            } else {
+                adminPanel.classList.add('hidden');
+                userPanel.classList.remove('hidden');
+                userWelcome.textContent = `Welcome, ${currentUser.name}!`;
+            }
+
+            renderCustomProjects();
+        }
+
+        // Admin Module: Display registered users
+        function renderAdminUsersList() {
+            const users = JSON.parse(localStorage.getItem('portfolio_users') || '[]');
+            const listEl = document.getElementById('admin-user-list');
+            listEl.innerHTML = users.map(u => `
+                <li class="flex items-center justify-between p-2 rounded bg-slate-900 border border-slate-800">
+                    <span>${u.email}</span>
+                    <span class="text-emerald-400">${u.role}</span>
+                </li>
+            `).join('');
+        }
+
+        // Admin Module: Add new project to LocalStorage
+        function addProjectByAdmin(event) {
+            event.preventDefault();
+            const title = document.getElementById('new-proj-title').value.trim();
+            const tech = document.getElementById('new-proj-tech').value.trim();
+            const desc = document.getElementById('new-proj-desc').value.trim();
+
+            const customProjects = JSON.parse(localStorage.getItem('portfolio_custom_projects') || '[]');
+            customProjects.push({ title, tech, desc });
+            localStorage.setItem('portfolio_custom_projects', JSON.stringify(customProjects));
+
+            document.getElementById('new-proj-title').value = '';
+            document.getElementById('new-proj-tech').value = '';
+            document.getElementById('new-proj-desc').value = '';
+
+            renderCustomProjects();
+        }
+
+        // Render any Admin-added projects
+        function renderCustomProjects() {
+            const grid = document.getElementById('projects-grid');
+            document.querySelectorAll('.custom-admin-proj').forEach(el => el.remove());
+
+            const customProjects = JSON.parse(localStorage.getItem('portfolio_custom_projects') || '[]');
+            customProjects.forEach(proj => {
+                const tags = proj.tech.split(',').map(t => `<span>${t.trim()}</span>`).join('');
+                const card = document.createElement('div');
+                card.className = 'custom-admin-proj bg-slate-900/60 border border-emerald-500/30 hover:border-emerald-400 rounded-xl p-6 flex flex-col justify-between transition group';
+                card.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <i class="fa-solid fa-code-branch text-emerald-400 text-xl"></i>
+                            <div class="space-x-3">
+                                <a href="https://github.com/sumitsah2025" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-white text-lg">
+                                    <i class="fa-brands fa-github"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <h3 class="text-lg font-bold text-white group-hover:text-emerald-400 transition">${proj.title}</h3>
+                        <p class="text-sm text-slate-400">${proj.desc}</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mt-6 text-xs font-mono text-emerald-400/80">${tags}</div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Logout user
+        function logout() {
+            localStorage.removeItem('portfolio_logged_in');
+            loadAppView();
+        }
+
+        // Check login state on initial load
+        loadAppView();
+    </script>
+
+</body>
+</html>
